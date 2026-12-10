@@ -144,3 +144,37 @@
     white-space: nowrap;
   }
 }
+
+
+
+.navbar__acciones {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 14px;
+}
+
+@media (max-width: 720px) {
+  .navbar__acciones {
+    justify-content: flex-start;
+    flex-wrap: wrap;
+  }
+}
+
+
+
+.favoritos-boton:hover,
+.favoritos-boton--activo {
+  color: #d51f49 !important;
+  border: 1px solid #f7c5c5;
+  background: #f7c5c5;
+}
+
+.favoritos-boton svg {
+  color: inherit;
+}
+
+.favoritos-boton svg path {
+  fill: currentColor;
+  stroke: currentColor;
+}

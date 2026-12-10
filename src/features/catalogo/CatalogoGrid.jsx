@@ -2,7 +2,11 @@ import ProductoCard from "../../components/ProductoCard";
 import ProductoSkeleton from "../../components/ProductoSkeleton";
 import { useCarrito } from "../carrito/useCarrito";
 
-export function CatalogoGrid({ productos, onAnadido }) {
+export function CatalogoGrid({
+  productos,
+  onAnadido,
+  onVerProducto
+}) {
   const { anadir } = useCarrito();
 
   const manejarAnadir = (producto) => {
@@ -17,6 +21,7 @@ export function CatalogoGrid({ productos, onAnadido }) {
           key={producto.id}
           producto={producto}
           onAnadir={manejarAnadir}
+          onVerProducto={onVerProducto}
         />
       ))}
     </div>
