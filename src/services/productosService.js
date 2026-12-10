@@ -1,4 +1,4 @@
-const BASE_URL = 'https://dummyjson.com';
+const BASE_URL = import.meta.env.VITE_CHECKOUT_API_URL;
 
 /**
  * Obtiene una página de productos desde DummyJSON.
@@ -25,7 +25,8 @@ export async function obtenerProductos({ q = '', limit = 6, skip = 0, signal } =
     params.set('q', termino);
   }
 
-  const url = `${BASE_URL}${endpoint}?${params.toString()}`;
+  const url = new URL(endpoint, BASE_URL);
+  url.search = params.toString();
 
   const response = await fetch(url, { signal });
 

@@ -216,7 +216,7 @@
 }
 
 .producto-card__favorito:focus-visible {
-  outline: 8px solid #263dd4;
+  outline: 2px solid #263dd4;
   outline-offset: 3px;
 }
 
@@ -314,3 +314,6 @@
     font-size: 21px;
   }
 }
+
+.producto-card[role="button"] { cursor: pointer; }
+.producto-card[role="button"]:focus-visible { outline: 2px solid #263dd4; outline-offset: 3px; }

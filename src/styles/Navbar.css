@@ -178,3 +178,19 @@
   fill: currentColor;
   stroke: currentColor;
 }
+
+/* Integración de búsqueda, favoritos y bolsa sin desbordamiento. */
+.navbar__principal { grid-template-columns: auto minmax(0, 1fr) auto; gap: clamp(1rem, 3vw, 2.5rem); }
+.navbar__buscador, .navbar__buscador input { min-width: 0; box-sizing: border-box; }
+.navbar__acciones { flex-wrap: wrap; }
+.favoritos-boton { border: 1px solid transparent; }
+.favoritos-boton:disabled { opacity: .5; cursor: not-allowed; }
+@media (max-width: 960px) {
+  .navbar__principal { grid-template-columns: minmax(0, 1fr) auto; }
+  .navbar__principal > .navbar__buscador { grid-column: 1 / -1; grid-row: 2; }
+}
+@media (max-width: 560px) {
+  .navbar__principal { grid-template-columns: minmax(0, 1fr); gap: .75rem; }
+  .navbar__principal > .navbar__buscador { grid-row: auto; }
+  .navbar__acciones { justify-content: flex-start; }
+}
