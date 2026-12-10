@@ -6,6 +6,8 @@ import { useCarrito } from '../carrito/useCarrito';
 import { calcularSubtotal } from '../carrito/carritoReducer';
 import { formatearUSD } from '../../utils/formato';
 import { simularPedido } from '../../services/carritoService';
+import UbicacionEntrega from './ubicacion/UbicacionEntrega.jsx';
+import { useUbicacion } from './ubicacion/useUbicacion.js';
 import '../../styles/checkout.css';
 
 const entregas = [
@@ -17,20 +19,15 @@ const esquemaCompra = z.object({
   nombre: z.string().trim().min(3, 'Escribe un nombre válido.').regex(
     /^[\p{L}\p{M}][\p{L}\p{M} .’'-]*$/u, 'El nombre solo puede contener letras y separadores.'),
   correo: z.string().trim().email('Escribe un correo válido.'),
-  ciudad: z.string().trim().min(2, 'Escribe la ciudad.'),
+  departamento: z.string().min(1, 'Selecciona un departamento.'),
+  municipio: z.string().min(1, 'Selecciona un municipio.'),
   entrega: z.enum(['domicilio', 'recogida']),
-  direccion: z.string().trim(),
   acepto: z.boolean().refine(valor => valor, 'Confirma que utilizarás datos ficticios.'),
-}).superRefine((datos, contexto) => {
-  if (datos.entrega === 'domicilio' && datos.direccion.length < 5) {
-    contexto.addIssue({ code: 'custom', path: ['direccion'], message: 'Escribe una dirección ficticia válida.' });
-  }
 });
 
 const campos = [
   { nombre: 'nombre', etiqueta: 'Nombre de prueba', tipo: 'text' },
   { nombre: 'correo', etiqueta: 'Correo de prueba', tipo: 'email' },
-  { nombre: 'ciudad', etiqueta: 'Ciudad', tipo: 'text' },
 ];
 
 function Campo({ campo, register, errores }) {
@@ -117,15 +114,29 @@ export default function Checkout({ onVolver, usuarioId, onEnvioCambio }) {
   const [pedido, setPedido] = useState(null);
   const [errorPeticion, setErrorPeticion] = useState('');
   const enviando = useRef(false);
-  const { register, handleSubmit, watch, clearErrors, formState: { errors, isSubmitting } } = useForm({
+  const { register, handleSubmit, watch, clearErrors, setValue, setError, formState: { errors, isSubmitting } } = useForm({
     resolver: zodResolver(esquemaCompra),
-    defaultValues: { nombre: '', correo: '', ciudad: '', entrega: 'domicilio', direccion: '', acepto: false },
+    defaultValues: { nombre: '', correo: '', departamento: '', municipio: '', entrega: 'domicilio', acepto: false },
     mode: 'onSubmit',
   });
-  const entrega = watch('entrega');
+  const departamento = watch('departamento');
+  const ubicacion = useUbicacion(departamento);
 
-  async function confirmarCompra() {
+  function cambiarDepartamento() {
+    setValue('municipio', '', { shouldDirty: true });
+    clearErrors(['departamento', 'municipio']);
+  }
+
+  async function confirmarCompra(datos) {
     if (enviando.current || !lineas.length) return;
+    if (!ubicacion.departamentos.datos.some(opcion => opcion.codigo === datos.departamento)) {
+      setError('departamento', { type: 'validate', message: 'Selecciona un departamento disponible.' });
+      return;
+    }
+    if (!ubicacion.municipios.datos.some(opcion => opcion.codigo === datos.municipio)) {
+      setError('municipio', { type: 'validate', message: 'Selecciona un municipio del departamento elegido.' });
+      return;
+    }
     enviando.current = true;
     onEnvioCambio?.(true);
     setErrorPeticion('');
@@ -164,12 +175,13 @@ export default function Checkout({ onVolver, usuarioId, onEnvioCambio }) {
             <fieldset disabled={isSubmitting} className="checkout-campos">
               <div className="checkout-datos">
                 {campos.map(campo => <Campo key={campo.nombre} campo={campo} register={register} errores={errors} />)}
-                {entrega === 'domicilio' && <Campo campo={{ nombre: 'direccion', etiqueta: 'Dirección ficticia', tipo: 'text' }} register={register} errores={errors} />}
+                <UbicacionEntrega register={register} errors={errors} departamento={departamento}
+                  ubicacion={ubicacion} onDepartamentoChange={cambiarDepartamento} />
               </div>
               <fieldset className="checkout-metodos">
                 <legend>02. Método de entrega</legend>
                 {entregas.map(({ valor, texto }) => <label className="checkout-radio" key={valor}>
-                  <input type="radio" value={valor} {...register('entrega', { onChange: () => clearErrors('direccion') })} />
+                  <input type="radio" value={valor} {...register('entrega')} />
                   <span>{texto}</span><small>Sin cobro</small>
                 </label>)}
               </fieldset>
