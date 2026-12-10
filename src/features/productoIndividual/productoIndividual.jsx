@@ -22,7 +22,7 @@ export default function ProductoIndividual({ id, onVolver, onAnadido }) {
 
       try {
         const response = await fetch(
-          `https://dummyjson.com/products/${id}`,
+          new URL(`/products/${id}`, import.meta.env.VITE_CHECKOUT_API_URL),
           { signal: controller.signal }
         );
 
@@ -32,7 +32,7 @@ export default function ProductoIndividual({ id, onVolver, onAnadido }) {
 
         const data = await response.json();
         setProducto(data);
-        setImagenSeleccionada(data.thumbnail);
+        setImagenSeleccionada(data.images?.[0] || data.thumbnail);
       } catch (err) {
         if (err.name !== 'AbortError') {
           setError(err.message);
